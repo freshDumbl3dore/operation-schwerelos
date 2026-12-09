@@ -246,3 +246,5 @@ button:focus-visible { outline-color: #c69a43; }
   .gift-copy h1 { font-size: clamp(32px, 9vw, 42px); }
   .gift-note { font-size: 13px; }
 }
+
+.pdf-error { color: #a83b43; font-size: 12px; }

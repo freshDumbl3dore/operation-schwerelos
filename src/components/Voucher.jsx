@@ -1,19 +1,45 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import confetti from "canvas-confetti";
 import { Download, Ticket } from "lucide-react";
-import { jsPDF } from "jspdf";
 import { missionConfig } from "../data/missionConfig";
 
-const jumphouseImage = "https://www.jumphouse.de/wp-content/uploads/2024/09/1627391794_HHStellingen_Home.jpg";
+const jumphouseImage = `${import.meta.env.BASE_URL}jumphouse.jpg`;
 
-function pdfText(text) {
-  return text.replace(/[äöüÄÖÜß]/g, character => ({
-    ä: "ae", ö: "oe", ü: "ue", Ä: "Ae", Ö: "Oe", Ü: "Ue", ß: "ss"
-  })[character]);
+async function getJumphouseImageData() {
+  const image = new Image();
+  image.src = jumphouseImage;
+  await image.decode();
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 900;
+  canvas.height = 600;
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Could not prepare the voucher photo.");
+
+  const imageAspect = image.naturalWidth / image.naturalHeight;
+  const targetAspect = canvas.width / canvas.height;
+  let sx = 0;
+  let sy = 0;
+  let sw = image.naturalWidth;
+  let sh = image.naturalHeight;
+
+  if (imageAspect > targetAspect) {
+    sw = image.naturalHeight * targetAspect;
+    sx = (image.naturalWidth - sw) / 2;
+  } else {
+    sh = image.naturalWidth / targetAspect;
+    sy = (image.naturalHeight - sh) / 2;
+  }
+
+  context.drawImage(image, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL("image/jpeg", 0.92);
 }
 
 export default function Voucher() {
+  const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
+  const [pdfError, setPdfError] = useState("");
+
   useEffect(() => {
     const duration = 2800;
     const end = Date.now() + duration;
@@ -25,82 +51,87 @@ export default function Voucher() {
     })();
   }, []);
 
-  function downloadPdf() {
-    const pdf = new jsPDF({ unit: "mm", format: "a5" });
-    const w = 148, h = 210, center = w / 2;
-    pdf.setFillColor(248, 247, 239);
-    pdf.rect(0, 0, w, h, "F");
-    pdf.setDrawColor(40, 88, 63);
-    pdf.setLineWidth(1.2);
-    pdf.roundedRect(9, 9, w - 18, h - 18, 5, 5);
-    pdf.setDrawColor(198, 169, 98);
-    pdf.setLineWidth(.35);
-    pdf.roundedRect(13, 13, w - 26, h - 26, 4, 4);
+  async function downloadPdf() {
+    setIsGeneratingPdf(true);
+    setPdfError("");
 
-    pdf.setFillColor(168, 59, 67);
-    pdf.circle(24, 24, 1.4, "F");
-    pdf.circle(w - 24, 24, 1.4, "F");
-    pdf.setFillColor(40, 108, 77);
-    pdf.circle(29, 24, 1, "F");
-    pdf.circle(w - 29, 24, 1, "F");
+    try {
+      const { jsPDF } = await import("jspdf");
+      const photo = await getJumphouseImageData();
+      const pdf = new jsPDF({ unit: "mm", format: "a5" });
+      const pageWidth = 148;
+      const center = pageWidth / 2;
+      const cardX = 8;
+      const cardY = 8;
+      const cardWidth = 132;
+      const contentX = 18;
+      const contentWidth = 112;
+      let y = 23;
 
-    pdf.setTextColor(168, 59, 67);
-    pdf.setFont("helvetica", "bold");
-    pdf.setFontSize(9);
-    pdf.text("FROHE WEIHNACHTEN", center, 30, { align: "center" });
+      pdf.setFillColor(244, 243, 234);
+      pdf.rect(0, 0, pageWidth, 210, "F");
+      pdf.setFillColor(255, 254, 249);
+      pdf.setDrawColor(214, 189, 130);
+      pdf.setLineWidth(0.6);
+      pdf.roundedRect(cardX, cardY, cardWidth, 194, 5, 5, "FD");
 
-    pdf.setTextColor(38, 57, 46);
-    pdf.setFont("times", "bold");
-    pdf.setFontSize(22);
-    const title = pdf.splitTextToSize(pdfText(missionConfig.voucherTitle), 112);
-    pdf.text(title, center, 51, { align: "center" });
+      pdf.setTextColor(168, 59, 67);
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(10);
+      pdf.text(`Für meine ${missionConfig.recipient} <3`, center, y, { align: "center" });
 
-    pdf.setTextColor(168, 59, 67);
-    pdf.setFont("times", "italic");
-    pdf.setFontSize(14);
-    pdf.text(pdfText(`Fuer meine ${missionConfig.recipient} <3`), center, 68, { align: "center" });
+      y += 15;
+      pdf.setTextColor(38, 57, 46);
+      pdf.setFontSize(22);
+      const title = pdf.splitTextToSize(missionConfig.voucherTitle, contentWidth);
+      pdf.text(title, center, y, { align: "center" });
+      y += title.length * 9 + 1;
 
-    pdf.setFillColor(40, 88, 63);
-    pdf.roundedRect(49, 77, 50, 10, 5, 5, "F");
-    pdf.setTextColor(255, 255, 255);
-    pdf.setFont("helvetica", "bold");
-    pdf.setFontSize(8);
-    pdf.text("GUTSCHEIN", center, 83.5, { align: "center" });
+      pdf.setTextColor(40, 108, 77);
+      pdf.setFontSize(9);
+      pdf.text("Frohe Weihnachten", center, y, { align: "center" });
+      y += 6;
 
-    pdf.setFillColor(239, 241, 229);
-    pdf.roundedRect(22, 95, 104, 42, 4, 4, "F");
-    pdf.setTextColor(55, 67, 55);
-    pdf.setFont("helvetica", "normal");
-    pdf.setFontSize(11);
-    const description = pdf.splitTextToSize(pdfText(missionConfig.voucherDescription), 88);
-    pdf.text(description, center, 111, { align: "center" });
+      pdf.setDrawColor(201, 171, 98);
+      pdf.setLineWidth(0.4);
+      pdf.line(contentX, y, contentX + contentWidth, y);
+      y += 5;
 
-    pdf.setFillColor(255, 254, 248);
-    pdf.setDrawColor(224, 220, 203);
-    pdf.roundedRect(22, 144, 104, 42, 4, 4, "FD");
-    pdf.setTextColor(168, 59, 67);
-    pdf.setFont("helvetica", "bold");
-    pdf.setFontSize(8);
-    pdf.text("WANN", 30, 153);
-    pdf.setTextColor(38, 57, 46);
-    pdf.setFont("helvetica", "normal");
-    pdf.setFontSize(9);
-    const date = pdf.splitTextToSize(pdfText(missionConfig.date), 84);
-    pdf.text(date, 30, 159);
-    pdf.setTextColor(168, 59, 67);
-    pdf.setFont("helvetica", "bold");
-    pdf.setFontSize(8);
-    pdf.text("WO", 30, 173);
-    pdf.setTextColor(38, 57, 46);
-    pdf.setFont("helvetica", "normal");
-    pdf.setFontSize(9);
-    pdf.text(pdf.splitTextToSize(pdfText(missionConfig.location), 84), 30, 179);
+      const photoHeight = contentWidth * 2 / 3;
+      pdf.addImage(photo, "JPEG", contentX, y, contentWidth, photoHeight);
+      y += photoHeight + 8;
 
-    pdf.setTextColor(40, 88, 63);
-    pdf.setFont("times", "italic");
-    pdf.setFontSize(11);
-    pdf.text("Ich freu mich auf uns!", center, 195, { align: "center" });
-    pdf.save("Operation-Schwerelos-Gutschein.pdf");
+      pdf.setTextColor(80, 93, 81);
+      pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(10);
+      const description = pdf.splitTextToSize(missionConfig.voucherDescription, contentWidth);
+      pdf.text(description, center, y, { align: "center", lineHeightFactor: 1.4 });
+      y += description.length * 5 + 6;
+
+      pdf.setDrawColor(227, 223, 209);
+      pdf.line(contentX, y, contentX + contentWidth, y);
+      y += 8;
+
+      for (const [label, value] of [["Wann", missionConfig.date], ["Wo", missionConfig.location]]) {
+        pdf.setTextColor(168, 59, 67);
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(9);
+        pdf.text(label, contentX, y);
+
+        pdf.setTextColor(55, 67, 55);
+        pdf.setFont("helvetica", "normal");
+        const lines = pdf.splitTextToSize(value, contentWidth - 17);
+        pdf.text(lines, contentX + 17, y, { lineHeightFactor: 1.3 });
+        y += Math.max(6, lines.length * 4.5) + 3;
+      }
+
+      pdf.save("Operation-Schwerelos-Gutschein.pdf");
+    } catch (error) {
+      console.error("Could not generate the voucher PDF.", error);
+      setPdfError("Der Gutschein konnte nicht als PDF erstellt werden. Bitte versuche es erneut.");
+    } finally {
+      setIsGeneratingPdf(false);
+    }
   }
 
   return <motion.section className="reveal-wrap" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
@@ -112,7 +143,7 @@ export default function Voucher() {
           <div className="voucher-subtitle">Frohe Weihnachten</div>
         <div className="voucher-divider"/>
         <div className="voucher-photo">
-          <img className="voucher-image" src={jumphouseImage} alt="Trampolinpark von JUMP House" loading="lazy" referrerPolicy="no-referrer"/>
+          <img className="voucher-image" src={jumphouseImage} alt="Trampolinpark von JUMP House" referrerPolicy="no-referrer"/>
         </div>
         <p className="voucher-description">{missionConfig.voucherDescription}</p>
         <div className="voucher-footer">
@@ -120,7 +151,8 @@ export default function Voucher() {
           <span><b>Wo</b>{missionConfig.location}</span>
         </div>
       </div>
-      <button className="button button-primary download-button" onClick={downloadPdf}><Download size={18}/> Gutschein herunterladen</button>
+      <button className="button button-primary download-button" onClick={downloadPdf} disabled={isGeneratingPdf}><Download size={18}/> {isGeneratingPdf ? "PDF wird erstellt ..." : "Gutschein herunterladen"}</button>
+      {pdfError && <p className="pdf-error" role="alert">{pdfError}</p>}
     </motion.div>
   </motion.section>;
 }

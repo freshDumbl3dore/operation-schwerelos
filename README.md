@@ -21,8 +21,7 @@ npm run preview
 
 ## Gutschein personalisieren
 Die zentralen Texte stehen in `src/data/missionConfig.js`.
-Ändere dort Empfängerin, Begrüßung, Beschreibung, Ziele und Termin.
-Zusätzlich sind in `src/components/Voucher.jsx` die sichtbare Anrede und der PDF-Name als `Lisa` hinterlegt. Passe diese Stellen ebenfalls an, falls gewünscht.
+Ändere dort Empfängerin, Gutschein-Titel, Beschreibung, Datum und Ort.
 
 ## GitHub Pages
 Das Projekt wird als separates Repository `operation-schwerelos` unter
@@ -37,6 +36,6 @@ weiterhin unter `/`.
 
 ## Hinweise
 - Die Challenge-Daten und der Fortschritt laufen vollständig lokal im Browser; es gibt kein Backend.
-- Der PDF-Gutschein wird clientseitig mit jsPDF erzeugt.
+- Über „Gutschein herunterladen“ wird ein PDF mit denselben Texten, dem Jumphouse-Foto sowie Datum und Ort der dargestellten Karte erzeugt.
 - Der Sound-Schalter im Terminal ist derzeit eine dekorative UI-Option; es werden keine Audiodateien abgespielt.
 - Die externe Google-Fonts-Verbindung ist optional. Bei fehlender Verbindung werden lokale System-Fallbacks verwendet.
