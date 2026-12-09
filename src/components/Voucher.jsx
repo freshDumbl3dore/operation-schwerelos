@@ -5,6 +5,8 @@ import { Download, Ticket } from "lucide-react";
 import { missionConfig } from "../data/missionConfig";
 
 const jumphouseImage = `${import.meta.env.BASE_URL}jumphouse.jpg`;
+const holidayGreeting = "Frohe Weihnachten";
+const closingText = "Ich freu mich drauf!";
 
 async function getJumphouseImageData() {
   const image = new Image();
@@ -36,6 +38,20 @@ async function getJumphouseImageData() {
   return canvas.toDataURL("image/jpeg", 0.92);
 }
 
+function renderEmoji(emoji) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 96;
+  canvas.height = 96;
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Could not prepare the voucher decorations.");
+
+  context.font = '72px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.fillText(emoji, 48, 48);
+  return canvas.toDataURL("image/png");
+}
+
 export default function Voucher() {
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
   const [pdfError, setPdfError] = useState("");
@@ -58,6 +74,10 @@ export default function Voucher() {
     try {
       const { jsPDF } = await import("jspdf");
       const photo = await getJumphouseImageData();
+      const treeEmoji = renderEmoji("🎄");
+      const sparkleEmoji = renderEmoji("✨");
+      const heartEmoji = renderEmoji("❤️");
+      const snowflakeEmoji = renderEmoji("❄");
       const pdf = new jsPDF({ unit: "mm", format: "a5" });
       const pageWidth = 148;
       const center = pageWidth / 2;
@@ -70,10 +90,16 @@ export default function Voucher() {
 
       pdf.setFillColor(244, 243, 234);
       pdf.rect(0, 0, pageWidth, 210, "F");
+      pdf.setDrawColor(40, 108, 77);
+      pdf.setLineWidth(0.35);
+      pdf.roundedRect(cardX - 2, cardY - 2, cardWidth + 4, 198, 6, 6, "S");
       pdf.setFillColor(255, 254, 249);
       pdf.setDrawColor(214, 189, 130);
       pdf.setLineWidth(0.6);
       pdf.roundedRect(cardX, cardY, cardWidth, 194, 5, 5, "FD");
+
+      pdf.addImage(snowflakeEmoji, "PNG", cardX + 4, cardY + 4, 4, 4);
+      pdf.addImage(snowflakeEmoji, "PNG", cardX + cardWidth - 8, cardY + 4, 4, 4);
 
       pdf.setTextColor(168, 59, 67);
       pdf.setFont("helvetica", "bold");
@@ -89,7 +115,10 @@ export default function Voucher() {
 
       pdf.setTextColor(40, 108, 77);
       pdf.setFontSize(9);
-      pdf.text("Frohe Weihnachten", center, y, { align: "center" });
+      pdf.text(holidayGreeting, center, y, { align: "center" });
+      const holidayGreetingWidth = pdf.getTextWidth(holidayGreeting);
+      pdf.addImage(treeEmoji, "PNG", center - holidayGreetingWidth / 2 - 5, y - 3.2, 4, 4);
+      pdf.addImage(sparkleEmoji, "PNG", center + holidayGreetingWidth / 2 + 1, y - 3.2, 4, 4);
       y += 6;
 
       pdf.setDrawColor(201, 171, 98);
@@ -125,6 +154,15 @@ export default function Voucher() {
         y += Math.max(6, lines.length * 4.5) + 3;
       }
 
+      y += 1;
+      pdf.setTextColor(40, 108, 77);
+      pdf.setFont("times", "italic");
+      pdf.setFontSize(11);
+      const closingTextWidth = pdf.getTextWidth(closingText);
+      pdf.text(closingText, center, y, { align: "center" });
+      pdf.addImage(heartEmoji, "PNG", center - closingTextWidth / 2 - 6, y - 3.5, 4.5, 4.5);
+      pdf.addImage(sparkleEmoji, "PNG", center + closingTextWidth / 2 + 1.5, y - 3.5, 4.5, 4.5);
+
       pdf.save("Operation-Schwerelos-Gutschein.pdf");
     } catch (error) {
       console.error("Could not generate the voucher PDF.", error);
@@ -140,7 +178,9 @@ export default function Voucher() {
       <div className="voucher-card">
           <div className="voucher-topline">Für meine {missionConfig.recipient} &lt;3</div>
         <div className="voucher-title">{missionConfig.voucherTitle}</div>
-          <div className="voucher-subtitle">Frohe Weihnachten</div>
+        <div className="voucher-subtitle">
+          <span aria-hidden="true">🎄</span> {holidayGreeting} <span aria-hidden="true">✨</span>
+        </div>
         <div className="voucher-divider"/>
         <div className="voucher-photo">
           <img className="voucher-image" src={jumphouseImage} alt="Trampolinpark von JUMP House" referrerPolicy="no-referrer"/>
@@ -150,6 +190,7 @@ export default function Voucher() {
           <span><b>Wann</b>{missionConfig.date}</span>
           <span><b>Wo</b>{missionConfig.location}</span>
         </div>
+        <div className="voucher-love"><span aria-hidden="true">❤️</span><span>{closingText}</span><span aria-hidden="true">✨</span></div>
       </div>
       <button className="button button-primary download-button" onClick={downloadPdf} disabled={isGeneratingPdf}><Download size={18}/> {isGeneratingPdf ? "PDF wird erstellt ..." : "Gutschein herunterladen"}</button>
       {pdfError && <p className="pdf-error" role="alert">{pdfError}</p>}

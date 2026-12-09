@@ -36,6 +36,6 @@ weiterhin unter `/`.
 
 ## Hinweise
 - Die Challenge-Daten und der Fortschritt laufen vollständig lokal im Browser; es gibt kein Backend.
-- Über „Gutschein herunterladen“ wird ein PDF mit denselben Texten, dem Jumphouse-Foto sowie Datum und Ort der dargestellten Karte erzeugt.
+- Über „Gutschein herunterladen“ wird ein PDF mit denselben Texten, Weihnachts-Emojis, dem Jumphouse-Foto sowie Datum und Ort der dargestellten Karte erzeugt.
 - Der Sound-Schalter im Terminal ist derzeit eine dekorative UI-Option; es werden keine Audiodateien abgespielt.
 - Die externe Google-Fonts-Verbindung ist optional. Bei fehlender Verbindung werden lokale System-Fallbacks verwendet.

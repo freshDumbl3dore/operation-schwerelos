@@ -203,6 +203,8 @@ button:focus-visible { outline-color: #c69a43; }
 .unlocked { color: #286c4d; }
 .voucher-card {
   border-color: #d6bd82;
+  outline: 1px solid #286c4d;
+  outline-offset: 3px;
   background: linear-gradient(145deg, #fffef9, #f7f4e8);
   box-shadow: 0 12px 35px #29372a18;
 }
