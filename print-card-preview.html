@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Weihnachtskarte für Lisa</title>
+    <style>
+      @page {
+        size: A6 landscape;
+        margin: 0;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 148mm;
+        height: 105mm;
+        margin: 0;
+      }
+
+      body {
+        color: #26392e;
+        background: #f4f3ea;
+        font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .card {
+        position: relative;
+        display: grid;
+        grid-template-columns: 61mm 1fr;
+        align-items: center;
+        gap: 7mm;
+        width: 148mm;
+        height: 105mm;
+        padding: 8mm;
+        overflow: hidden;
+        background:
+          radial-gradient(ellipse at 9% 12%, #dce8d1 0, transparent 34%),
+          radial-gradient(ellipse at 90% 92%, #f1e2c9 0, transparent 36%),
+          #f4f3ea;
+      }
+
+      .card::before,
+      .card::after {
+        position: absolute;
+        inset: 4mm;
+        border: .6mm solid #286c4d;
+        border-radius: 5mm;
+        content: "";
+        pointer-events: none;
+      }
+
+      .card::after {
+        inset: 6.5mm;
+        border: .3mm solid #c9ab62;
+      }
+
+      .qr-frame {
+        z-index: 1;
+        display: grid;
+        width: 61mm;
+        height: 87.8mm;
+        place-items: center;
+        padding: 1.3mm;
+        border: .6mm solid #d6bd82;
+        border-radius: 3mm;
+        background: #fffef9;
+        box-shadow: 0 2mm 5mm #29372a22;
+      }
+
+      .qr-art {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+
+      .copy {
+        z-index: 1;
+        display: flex;
+        width: 100%;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding-right: 1mm;
+        text-align: center;
+      }
+
+      .ornament {
+        margin-bottom: 4mm;
+        color: #a83b43;
+        font-size: 15pt;
+        line-height: 1;
+      }
+
+      .recipient {
+        margin: 0 0 4mm;
+        color: #a83b43;
+        font-size: 10.5pt;
+        font-weight: 700;
+      }
+
+      h1 {
+        margin: 0;
+        color: #286c4d;
+        font: bold 22pt/1.02 Georgia, "Times New Roman", serif;
+      }
+
+      .message {
+        margin: 4mm 0 0;
+        color: #596657;
+        font-size: 10pt;
+        line-height: 1.4;
+      }
+
+      .rule {
+        width: 34mm;
+        height: .4mm;
+        margin: 5mm 0;
+        background: #c9ab62;
+      }
+
+      .scan {
+        margin: 0;
+        color: #a83b43;
+        font-size: 9pt;
+        font-weight: 700;
+      }
+
+      .closing {
+        margin-top: 6mm;
+        color: #286c4d;
+        font: italic 10.5pt Georgia, "Times New Roman", serif;
+      }
+
+      @media screen {
+        body {
+          margin: 12px auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <div class="qr-frame">
+        <img class="qr-art" src="./extended.svg" alt="QR-Code zur digitalen Weihnachtsüberraschung" />
+      </div>
+      <section class="copy">
+        <div class="ornament" aria-hidden="true">✨　🎄　✨</div>
+        <p class="recipient">Für meine Lisa &lt;3</p>
+        <h1>Frohe<br />Weihnachten!</h1>
+        <p class="message">Dein Geschenk wartet auf dich.</p>
+        <div class="rule"></div>
+        <p class="scan">Scanne den Code für deine Überraschung</p>
+      </section>
+    </main>
+  </body>
+</html>
