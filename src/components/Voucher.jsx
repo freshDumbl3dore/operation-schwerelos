@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import confetti from "canvas-confetti";
 import { Download, Ticket } from "lucide-react";
@@ -55,6 +55,9 @@ function renderEmoji(emoji) {
 export default function Voucher() {
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
   const [pdfError, setPdfError] = useState("");
+  const [showSecretMessage, setShowSecretMessage] = useState(false);
+  const secretMessageTimeout = useRef(null);
+  const heartRainInterval = useRef(null);
 
   useEffect(() => {
     const duration = 2800;
@@ -65,7 +68,41 @@ export default function Voucher() {
       confetti({ particleCount: 5, angle: 120, spread: 65, origin: { x: 1 }, colors });
       if (Date.now() < end) requestAnimationFrame(frame);
     })();
+    return () => {
+      clearTimeout(secretMessageTimeout.current);
+      clearInterval(heartRainInterval.current);
+    };
   }, []);
+
+  function revealSecretMessage() {
+    clearTimeout(secretMessageTimeout.current);
+    clearInterval(heartRainInterval.current);
+    setShowSecretMessage(true);
+    secretMessageTimeout.current = setTimeout(() => setShowSecretMessage(false), 1500);
+
+    const heart = confetti.shapeFromText({ text: "❤️", scalar: 1.4 });
+    const rainEndsAt = Date.now() + 1500;
+    heartRainInterval.current = setInterval(() => {
+      if (Date.now() >= rainEndsAt) {
+        clearInterval(heartRainInterval.current);
+        return;
+      }
+
+      confetti({
+        particleCount: 50,
+        angle: 90,
+        spread: 22,
+        shapes: [heart],
+        origin: { x: Math.random(), y: 0 },
+        startVelocity: 0,
+        gravity: 1.0,
+        ticks: 240,
+        scalar: 1.2,
+        drift: (Math.random() - 0.5) * 0.5,
+        flat: true
+      });
+    }, 125);
+  }
 
   async function downloadPdf() {
     setIsGeneratingPdf(true);
@@ -176,7 +213,15 @@ export default function Voucher() {
     <motion.div className="vault" initial={{ rotateY: 90, scale: .7 }} animate={{ rotateY: 0, scale: 1 }} transition={{ type: "spring", stiffness: 90, delay: .2 }}>
       <div className="vault-glow"><Ticket size={28}/></div>
       <div className="voucher-card">
-          <div className="voucher-topline">Für meine {missionConfig.recipient} &lt;3</div>
+        <button
+          className="voucher-topline"
+          type="button"
+          onClick={revealSecretMessage}
+          aria-label="Geheime Nachricht anzeigen"
+          aria-live="polite"
+        >
+          {showSecretMessage ? "Ich liebe dich ❤️" : `Für meine ${missionConfig.recipient} <3`}
+        </button>
         <div className="voucher-title">{missionConfig.voucherTitle}</div>
         <div className="voucher-subtitle">
           <span aria-hidden="true">🎄</span> {holidayGreeting} <span aria-hidden="true">✨</span>
